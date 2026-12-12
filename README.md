@@ -1,5 +1,5 @@
 > **Live Application:** [SupplyGuard Live on Hugging Face Spaces](https://huggingface.co/spaces/Akashmj22122002/supplyguard-agent)  
-> **Watch the 3-Minute End-to-End Demo Video:** [SupplyGuard — Autonomous MSME Procurement Watchdog (Google Drive)](https://drive.google.com/file/d/1GDd1ASobtSRWAEEGKrfCcEN4uaxWWcIl/view?usp=sharing)  
+> **Watch the 3-Minute End-to-End Demo Video:** [SupplyGuard — Autonomous MSME Procurement Watchdog (Google Drive)](https://drive.google.com/file/d/1GDd1ASobtSRWAEEGKrFccEN4uaxWWcIl/view?usp=sharing)  
 > **Source Repository:** [github.com/Akash22mj/supplyguard-agent](https://github.com/Akash22mj/supplyguard-agent)
 
 # SupplyGuard — Autonomous Audit, Human Decision: MSME Procurement & GST Watchdog

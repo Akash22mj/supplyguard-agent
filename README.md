@@ -1,3 +1,5 @@
+> **Watch the 3-Minute End-to-End Demo Video:** [SupplyGuard — Autonomous MSME Procurement Watchdog (Google Drive)](https://drive.google.com/file/d/1GDd1ASobtSRWAEEGKrfCcEN4uaxWWcll/view)
+
 # SupplyGuard — Autonomous Audit, Human Decision: MSME Procurement & GST Watchdog
 
 **SupplyGuard** is a hardened multi-agent procurement and contract compliance system built for **Agent Stack 48**. Following the principle of **autonomous audit, human decision**, it inspects supplier invoices, freight bills, and SaaS renewal addendums against Master Supply Agreements (MSAs) and Indian GST HSN/SAC rules—combining **Multimodal Vision OCR**, **Hybrid Dense+Sparse RAG**, **Fixed `Decimal` Cloud Sandbox Reconciliation**, **Dual-Model Consensus with Code-Enforced Risk Floors**, and a **Tamper-Evident SHA-256 Hash-Chained Human+AI Trust Gate**.

@@ -1,0 +1,8 @@
+﻿FREIGHT TAX INVOICE #VLX-519
+Date: 09-Dec-2026 | Vendor: Velox Industrial Logistics | GSTIN: 33AABCV4410M1Z2 | SAC: 996511
+
+Line Items:
+1. Chennai to Bangalore Full-Truckload (16ft Eicher) | Qty: 5 | Billed Unit Rate: Rs 16,200.00 | Taxable: Rs 81,000.00 | GST @ 18%: Rs 14,580.00
+2. Loading & Unloading Labour Surcharge | Qty: 5 | Billed Unit Rate: Rs 1,800.00 | Taxable: Rs 9,000.00 | GST @ 18%: Rs 1,620.00
+
+Subtotal Taxable: Rs 90,000.00 | Total GST: Rs 16,200.00 | Grand Total: Rs 1,06,200.00

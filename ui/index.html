@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupplyGuard — Autonomous MSME Procurement Watchdog</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23181715'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23D4AF5A' font-family='Georgia,serif'>S</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* DEFAULT THEME: IVORY ATELIER (Warm Ivory + Obsidian + Antique Gold — Zero Blue) */
+    :root {
+      --bg-canvas: #FAF8F3;
+      --bg-header: rgba(250, 248, 243, 0.88);
+      --bg-surface: #FFFFFF;
+      --bg-muted: #F3EFE6;
+      --bg-code: #161513;
+      --text-main: #181715;
+      --text-sub: #635F56;
+      --border-hairline: #E5DFD3;
+      --gold: #A97C2D;
+      --gold-soft: rgba(169, 124, 45, 0.11);
+      --gold-border: rgba(169, 124, 45, 0.35);
+      --danger: #B42318;
+      --danger-soft: rgba(180, 35, 24, 0.09);
+      --safe: #166534;
+      --safe-soft: rgba(22, 101, 52, 0.10);
+      --shadow-soft: 0 12px 32px -12px rgba(24, 23, 21, 0.08);
+    }
+
+    /* THEME 2: OBSIDIAN VAULT (Deep Charcoal + Champagne Gold) */
+    body.theme-obsidian {
+      --bg-canvas: #0E0E0D;
+      --bg-header: rgba(14, 14, 13, 0.88);
+      --bg-surface: #161614;
+      --bg-muted: #201F1C;
+      --bg-code: #0A0A09;
+      --text-main: #F4F1EA;
+      --text-sub: #A39D91;
+      --border-hairline: #2B2924;
+      --gold: #D4AF5A;
+      --gold-soft: rgba(212, 175, 90, 0.14);
+      --gold-border: rgba(212, 175, 90, 0.38);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --safe: #4ADE80;
+      --safe-soft: rgba(74, 222, 128, 0.13);
+      --shadow-soft: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* THEME 3: MONOCHROME PAPER (Pure Minimalist Editorial) */
+    body.theme-mono {
+      --bg-canvas: #F4F4F2;
+      --bg-header: rgba(244, 244, 242, 0.90);
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EAEAE6;
+      --bg-code: #141414;
+      --text-main: #111111;
+      --text-sub: #5E5E5B;
+      --border-hairline: #DCDCD6;
+      --gold: #262626;
+      --gold-soft: rgba(38, 38, 38, 0.09);
+      --gold-border: rgba(38, 38, 38, 0.28);
+      --danger: #991B1B;
+      --danger-soft: rgba(153, 27, 27, 0.09);
+      --safe: #14532D;
+      --safe-soft: rgba(20, 83, 45, 0.09);
+      --shadow-soft: 0 10px 28px -12px rgba(0, 0, 0, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'DM Sans', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .serif { font-family: 'Fraunces', Georgia, serif; }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+    .text-sub { color: var(--text-sub); }
+    .text-gold { color: var(--gold); }
+    .text-danger { color: var(--danger); }
+    .text-safe { color: var(--safe); }
+
+    .topbar {
+      background: var(--bg-header);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .muted-panel {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .field-input {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-main);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .tab-pill {
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .tab-pill:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+    .tab-pill.active {
+      background: var(--text-main);
+      color: var(--bg-surface);
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-primary {
+      background: var(--text-main);
+      color: var(--bg-surface);
+      border: 1px solid var(--text-main);
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #FFFFFF;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-hairline);
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .btn-outline:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .case-pill {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--text-sub);
+      transition: all 0.16s ease;
+    }
+    .case-pill.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--text-main);
+    }
+
+    .code-slab {
+      background: var(--bg-code);
+      color: #EAE6DC;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .view-enter {
+      animation: fadeUp 0.24s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge-gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+    .badge-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(180, 35, 24, 0.25);
+    }
+    .badge-safe {
+      background: var(--safe-soft);
+      color: var(--safe);
+      border: 1px solid rgba(22, 101, 52, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP EDITORIAL COMMAND HEADER                                          -->
+  <!-- ===================================================================== -->
+  <header class="topbar sticky top-0 z-40">
+    <div class="max-w-[1440px] mx-auto px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--text-main); color: var(--bg-surface);">
+          <i data-lucide="scale" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="serif text-xl font-bold tracking-tight">SupplyGuard</span>
+            <span class="mono text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full badge-gold">v2.2 Hardened</span>
+          </div>
+          <div class="text-xs text-sub">Autonomous Audit, Human Decision · MSME Procurement &amp; GST Watchdog</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 overflow-x-auto py-1">
+        <button onclick="switchTab('audit')" id="tab-audit" class="tab-pill active">
+          <i data-lucide="file-search" class="w-4 h-4"></i> Audit Desk
+        </button>
+        <button onclick="switchTab('copilot')" id="tab-copilot" class="tab-pill">
+          <i data-lucide="message-square-code" class="w-4 h-4"></i> Advisor Co-Pilot
+        </button>
+        <button onclick="switchTab('proof')" id="tab-proof" class="tab-pill">
+          <i data-lucide="cpu" class="w-4 h-4"></i> Sandbox &amp; RAG Proof
+        </button>
+        <button onclick="switchTab('benchmarks')" id="tab-benchmarks" class="tab-pill">
+          <i data-lucide="layers" class="w-4 h-4"></i> Evaluation &amp; Dataset
+        </button>
+        <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-pill">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i> Ledger &amp; MCP
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <div class="muted-panel rounded-full p-1 flex items-center gap-1">
+          <button onclick="setTheme('ivory')" id="th-ivory" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-zinc-900 shadow-sm">Ivory</button>
+          <button onclick="setTheme('obsidian')" id="th-obsidian" class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-sub">Obsidian</button>
+          <button onclick="setTheme('mono')" id="th-mono" class="px-2.5 py-1 rounded-full text-[11px] font-semibold text-sub">Mono</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT SHELL                                                    -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto px-6 lg:px-10 py-8 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- EXECUTIVE METRIC TICKER                                             -->
+    <!-- =================================================================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="surface rounded-2xl p-6 flex flex-col justify-between" style="border-top: 3px solid var(--gold);">
+        <div class="flex items-center justify-between">
+          <span class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Recoverable Savings</span>
+          <i data-lucide="indian-rupee" class="w-4 h-4 text-gold"></i>
+        </div>
+        <div id="kpi-savings" class="serif text-3xl font-bold mt-3 text-gold">₹0.00</div>
+        <div id="kpi-savings-sub" class="mono text-xs text-sub mt-2">Fixed Decimal Sandbox Standby</div>
+      </div>
+
+      <div class="surface rounded-2xl p-6 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Code-Enforced Risk</span>
+          <i data-lucide="gauge" class="w-4 h-4 text-sub"></i>
+        </div>
+        <div id="kpi-risk" class="serif text-3xl font-bold mt-3">Ready</div>
+        <div id="kpi-risk-sub" class="mono text-xs text-sub mt-2">Deterministic Guard + Dual LLM</div>
+      </div>
+
+      <div class="surface rounded-2xl p-6 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Hybrid RAG &amp; Judge</span>
+          <i data-lucide="sparkles" class="w-4 h-4 text-sub"></i>
+        </div>
+        <div id="kpi-rag" class="serif text-3xl font-bold mt-3">RRF · Judge</div>
+        <div id="kpi-rag-sub" class="mono text-xs text-sub mt-2">6-doc MSA corpus · n=15 benchmarked</div>
+      </div>
+
+      <div class="surface rounded-2xl p-6 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Sandbox &amp; Alerts</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        </div>
+        <div id="kpi-cloud" class="mono text-lg font-semibold mt-3 truncate">Sandcovery · BoxLite</div>
+        <div id="kpi-cloud-sub" class="mono text-xs text-sub mt-2 truncate">Wellknown MCP · Pushover Ready</div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: AUDIT DESK                                                  -->
+    <!-- =================================================================== -->
+    <main id="view-audit" class="view-enter grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN (6 Cols): DOCUMENT INGESTION -->
+      <section class="lg:col-span-6 surface rounded-3xl p-7 space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Step 01 · Ingestion</span>
+            <h2 class="serif text-2xl font-bold mt-1">Supplier Invoice &amp; Contract Intake</h2>
+          </div>
+          <span id="active-doc-tag" class="mono text-xs px-3 py-1 rounded-full muted-panel text-sub">INV-204</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Select MSME Audit Case (Includes Adversarial Prompt-Injection Case)</div>
+          <div id="case-pills" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="muted-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl surface flex items-center justify-center">
+              <i data-lucide="scan-text" class="w-4 h-4 text-gold"></i>
+            </div>
+            <div>
+              <div class="text-sm font-semibold">Upload PDF, Scanned Bill, or Photo (Max 5 MB)</div>
+              <div id="ocr-status" class="text-xs text-sub">Magic-byte validated · Gemini Multimodal Vision OCR</div>
+            </div>
+          </div>
+          <label class="btn-outline px-4 py-2 rounded-xl text-xs cursor-pointer">
+            Choose File
+            <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" onchange="handleFileUpload(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Sample Invoice Files Panel (Download & Upload Test) -->
+        <div class="muted-panel rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="mono text-[11px] font-semibold uppercase tracking-wider text-gold">Sample Invoice Files (Download &amp; Upload)</span>
+            <span class="mono text-[10px] text-sub">sample_invoices/</span>
+          </div>
+          <div id="sample-files-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Untrusted Document Text (Editable)</label>
+            <span class="mono text-[11px] text-sub">Tag-Escaped &amp; Code-Guarded</span>
+          </div>
+          <textarea id="doc-text" rows="11" class="field-input w-full rounded-2xl p-4 mono text-xs leading-relaxed resize-y"></textarea>
+        </div>
+
+        <div class="pt-1 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-center justify-between muted-panel rounded-xl px-3.5 py-2.5 cursor-pointer">
+              <span class="text-xs font-medium flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-gold"></i>
+                Pushover on Hold Approval
+              </span>
+              <input id="pushover-toggle" type="checkbox" checked class="w-4 h-4 accent-amber-700" />
+            </label>
+
+            <label class="flex items-center justify-between muted-panel rounded-xl px-3.5 py-2.5 cursor-pointer">
+              <span class="text-xs font-medium flex items-center gap-2">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-gold"></i>
+                SHA-256 Replay Cache
+              </span>
+              <input id="cache-toggle" type="checkbox" checked class="w-4 h-4 accent-amber-700" />
+            </label>
+          </div>
+
+          <button id="run-audit-btn" onclick="runAudit()" class="btn-primary w-full py-4 rounded-2xl text-sm flex items-center justify-center gap-2.5">
+            <svg id="audit-spinner" class="hidden animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <i id="audit-icon" data-lucide="shield-check" class="w-4 h-4"></i>
+            <span id="audit-btn-text">Run 7-Stage Autonomous Audit</span>
+          </button>
+        </div>
+
+        <div id="live-progress" class="hidden muted-panel rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-gold mono">LIVE 7-STAGE PIPELINE EXECUTION</span>
+            <span id="progress-step-label" class="mono text-sub">Initializing...</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--border-hairline);">
+            <div id="progress-bar" class="h-full transition-all duration-500" style="width: 15%; background: var(--gold);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (6 Cols): CONSENSUS FINDINGS + HUMAN TRUST GATE -->
+      <section class="lg:col-span-6 space-y-6">
+
+        <div class="surface rounded-3xl p-7 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Step 02 · Evidence-Backed Audit</span>
+              <h2 class="serif text-2xl font-bold mt-1">Consensus &amp; Conflict Findings</h2>
+            </div>
+            <button id="goto-copilot-btn" onclick="switchTab('copilot')" class="hidden btn-outline px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+              Discuss with Co-Pilot <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div id="findings-list" class="space-y-3.5">
+            <div class="muted-panel rounded-2xl p-8 text-center space-y-2">
+              <i data-lucide="file-check-2" class="w-7 h-7 mx-auto text-gold opacity-80"></i>
+              <div class="text-sm font-semibold">No Audit Executed Yet</div>
+              <p class="text-xs text-sub max-w-md mx-auto leading-relaxed">
+                Select a sample MSME invoice or upload a PDF/photo on the left and run the 7-stage pipeline to compare Gemini 3.1 Flash-Lite, OpenRouter, secondary ML Anomaly Detection, and Fixed Decimal Cloud Sandbox math.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface rounded-3xl p-7 space-y-5">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Step 03 · Backend-Enforced Trust Gate</span>
+            <h2 class="serif text-2xl font-bold mt-1">Final Sign-Off &amp; Immutable Ledger</h2>
+            <p class="text-xs text-sub mt-1">Canonical JSON SHA-256 hash-chained in SQLite with idempotency lock, Pushover dispatch, and <span class="mono">msme_audit_feedback.jsonl</span> export.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="reviewer-id" type="text" value="MSME-Finance-Lead" placeholder="Reviewer ID..." class="field-input rounded-xl px-3.5 py-3 mono text-xs" />
+            <input id="reviewer-note" type="text" placeholder="Add sign-off note (e.g., Hold payment &amp; issue debit note)..." class="sm:col-span-2 field-input rounded-xl px-4 py-3 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="submitDecision('APPROVED — Hold &amp; Issue Debit Note')" class="btn-gold py-3 px-4 rounded-xl text-xs">
+              Approve &amp; Hold Invoice
+            </button>
+            <button onclick="submitDecision('REJECTED FLAGS — Cleared for Payment')" class="btn-outline py-3 px-4 rounded-xl text-xs">
+              Reject &amp; Clear Payment
+            </button>
+            <button onclick="submitDecision('ESCALATED — Legal &amp; Vendor Dispute')" class="btn-outline py-3 px-4 rounded-xl text-xs">
+              Escalate to Legal
+            </button>
+          </div>
+
+          <div id="decision-banner" class="hidden muted-panel rounded-xl p-4 text-xs leading-relaxed"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: TOOL-CALLING ADVISOR CO-PILOT                               -->
+    <!-- =================================================================== -->
+    <section id="view-copilot" class="hidden view-enter grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <aside class="lg:col-span-4 surface rounded-3xl p-6 space-y-5">
+        <div>
+          <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Guardrailed Function Calling</span>
+          <h2 class="serif text-xl font-bold mt-1">SupplyGuard Co-Pilot</h2>
+          <p class="text-xs text-sub mt-1 leading-relaxed">
+            Grounded in the active invoice, retrieved Master Supply Agreements, and deterministic Decimal sandbox math. Pushover alerts require explicit user request and have a 60s cooldown.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="mono text-[10px] font-semibold uppercase tracking-wider text-sub">Bound Python Tools</div>
+          <div class="space-y-2 text-xs">
+            <div class="muted-panel rounded-xl px-3.5 py-2.5 mono">lookup_contract_clause()</div>
+            <div class="muted-panel rounded-xl px-3.5 py-2.5 mono">run_sandbox_what_if_math()</div>
+            <div class="muted-panel rounded-xl px-3.5 py-2.5 mono">draft_vendor_dispute_notice()</div>
+            <div class="muted-panel rounded-xl px-3.5 py-2.5 mono">send_urgent_pushover_alert()</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="mono text-[10px] font-semibold uppercase tracking-wider text-sub">One-Click Prompts</div>
+          <div class="flex flex-col gap-2">
+            <button onclick="quickChat('Draft a formal vendor dispute notice and debit note citing exact ₹ overcharges and MSA clauses for this invoice.')" class="btn-outline text-left px-3.5 py-2.5 rounded-xl text-xs">
+              Draft formal vendor dispute notice →
+            </button>
+            <button onclick="quickChat('Use your sandbox math tool to verify the exact overcharge if Apex bills 1,500 boxes at ₹49.50 instead of ₹42.00 at 18% GST.')" class="btn-outline text-left px-3.5 py-2.5 rounded-xl text-xs">
+              Run sandbox what-if calculation (1,500 boxes) →
+            </button>
+            <button onclick="quickChat('Explain every GST slab error, prohibited surcharge, and where Gemini vs. OpenRouter agreed or disagreed.')" class="btn-outline text-left px-3.5 py-2.5 rounded-xl text-xs">
+              Explain model consensus &amp; GST errors →
+            </button>
+          </div>
+        </div>
+
+        <div id="chat-context-pill" class="muted-panel rounded-xl p-3.5 text-xs text-sub">
+          Active Context: No invoice audited yet.
+        </div>
+      </aside>
+
+      <div class="lg:col-span-8 surface rounded-3xl p-6 flex flex-col h-[640px]">
+        <div class="flex items-center justify-between pb-4" style="border-bottom: 1px solid var(--border-hairline);">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-sm font-semibold">Procurement Advisor Session</span>
+          </div>
+          <button onclick="clearChat()" class="btn-outline px-3 py-1.5 rounded-lg text-xs">Reset Thread</button>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto py-5 space-y-4 pr-2"></div>
+
+        <div class="pt-4 flex gap-3" style="border-top: 1px solid var(--border-hairline);">
+          <input id="chat-input" type="text" placeholder="Ask about contract clauses, what-if math, or draft a debit note..." onkeydown="if(event.key==='Enter') sendChat()" class="field-input flex-1 rounded-xl px-4 py-3 text-sm" />
+          <button id="chat-send-btn" onclick="sendChat()" class="btn-primary px-6 py-3 rounded-xl text-sm">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: SANDBOX MATH & HYBRID RAG PROOF                             -->
+    <!-- =================================================================== -->
+    <section id="view-proof" class="hidden view-enter space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 surface rounded-3xl p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Fixed Decimal Cloud Sandbox</span>
+              <h2 class="serif text-2xl font-bold mt-1">Line-by-Line Financial Reconciliation</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="script-sha-badge" class="mono text-[11px] px-3 py-1 rounded-full muted-panel text-sub">SHA: pending</span>
+              <span id="sandbox-id-badge" class="mono text-xs px-3 py-1 rounded-full badge-gold">Standby</span>
+            </div>
+          </div>
+
+          <div id="sandbox-telemetry-strip" class="muted-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div><span class="mono text-[10px] text-sub block">EXECUTION RUNNER</span><strong id="tele-sc">Awaiting run</strong></div>
+            <div><span class="mono text-[10px] text-sub block">BOXLITE CLOUD</span><strong id="tele-bl">Awaiting run</strong></div>
+            <div><span class="mono text-[10px] text-sub block">GSTIN PLACE OF SUPPLY</span><strong id="tele-pos">Awaiting run</strong></div>
+          </div>
+
+          <div id="extraction-check-banner" class="hidden muted-panel rounded-2xl p-3.5 text-xs"></div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="mono text-[11px] text-sub uppercase" style="border-bottom: 1px solid var(--border-hairline);">
+                  <th class="py-3 pr-3">Line Item</th>
+                  <th class="py-3 px-2 text-right">Qty</th>
+                  <th class="py-3 px-2 text-right">Billed ₹</th>
+                  <th class="py-3 px-2 text-right">Contract ₹</th>
+                  <th class="py-3 px-2 text-right">Base Var</th>
+                  <th class="py-3 px-2 text-right">GST Var</th>
+                  <th class="py-3 pl-2 text-right">Savings</th>
+                </tr>
+              </thead>
+              <tbody id="math-tbody" class="text-sm mono divide-y" style="border-color: var(--border-hairline);">
+                <tr><td colspan="7" class="py-8 text-center text-sub font-sans">Run an audit on the Audit Desk to inspect exact Decimal sandbox math.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="space-y-2">
+            <div class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Fixed Unit-Tested Decimal Script (Identical Hash Across Cloud &amp; Fallback)</div>
+            <pre id="sandbox-script" class="code-slab rounded-2xl p-5 mono text-xs overflow-x-auto max-h-[300px]"># Fixed Python Decimal reconciliation script executed inside Sandcovery will appear here...</pre>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 surface rounded-3xl p-7 space-y-6">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Evaluated Retrieval (6-Doc Corpus)</span>
+            <h2 class="serif text-2xl font-bold mt-1">Hybrid RAG &amp; Judge Quality</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div class="muted-panel rounded-2xl p-4">
+              <div class="mono text-[10px] text-sub uppercase">Preset MRR</div>
+              <div id="rag-mrr" class="serif text-2xl font-bold mt-1">--</div>
+            </div>
+            <div class="muted-panel rounded-2xl p-4">
+              <div class="mono text-[10px] text-sub uppercase">Preset nDCG@3</div>
+              <div id="rag-ndcg" class="serif text-2xl font-bold mt-1">--</div>
+            </div>
+            <div class="muted-panel rounded-2xl p-4">
+              <div class="mono text-[10px] text-sub uppercase">LLM-Est Faithfulness</div>
+              <div id="rag-faith" class="serif text-2xl font-bold mt-1 text-safe">--</div>
+            </div>
+            <div class="muted-panel rounded-2xl p-4">
+              <div class="mono text-[10px] text-sub uppercase">Completeness</div>
+              <div id="rag-comp" class="serif text-2xl font-bold mt-1">--</div>
+            </div>
+          </div>
+
+          <div id="judge-verdict-box" class="muted-panel rounded-2xl p-4 text-xs text-sub leading-relaxed">
+            LLM-estimated faithfulness justification will appear after audit execution.
+          </div>
+
+          <div class="space-y-3">
+            <div class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Top Retrieved MSA Clauses (RRF Ranked)</div>
+            <div id="rag-clauses-list" class="space-y-3">
+              <div class="muted-panel rounded-xl p-4 text-xs text-sub">No clauses retrieved yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: ENSEMBLE BENCHMARK, LABELED RAG ABLATION & JSONL DATASET    -->
+    <!-- =================================================================== -->
+    <section id="view-benchmarks" class="hidden view-enter grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="surface rounded-3xl p-7 space-y-5">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Multi-Signal Evaluation</span>
+            <h2 class="serif text-2xl font-bold mt-1">Weighted Ensemble Benchmark</h2>
+            <p class="text-xs text-sub mt-1">Compares Frontier LLM, OpenRouter peer, secondary ML signal (synthetic baseline), and Fixed Decimal Sandbox ground truth.</p>
+          </div>
+          <div id="benchmark-bars" class="space-y-3.5">
+            <div class="muted-panel rounded-xl p-6 text-center text-xs text-sub">Run an audit to compare all 4 scoring signals.</div>
+          </div>
+        </div>
+
+        <div class="surface rounded-3xl p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Ground-Truth Evaluation (6 Docs · n=15 Queries)</span>
+              <h2 class="serif text-2xl font-bold mt-1">Retrieval Ablation Benchmark</h2>
+              <p class="text-xs text-sub mt-1">Includes Analytic Random Baseline, Recall@1, and low-keyword-overlap paraphrases across our 6-document MSA corpus.</p>
+            </div>
+            <button id="run-ablation-btn" onclick="runAblation()" class="btn-outline px-4 py-2 rounded-xl text-xs">Run n=15 Benchmark</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="mono text-[11px] text-sub uppercase" style="border-bottom: 1px solid var(--border-hairline);">
+                  <th class="py-2.5 pr-3">Retriever (6-doc corpus, n=15)</th>
+                  <th class="py-2.5 px-2 text-right">Recall@1</th>
+                  <th class="py-2.5 px-2 text-right">MRR</th>
+                  <th class="py-2.5 px-2 text-right">nDCG@3</th>
+                  <th class="py-2.5 pl-2 text-right">Recall@3</th>
+                </tr>
+              </thead>
+              <tbody id="ablation-tbody" class="text-xs mono divide-y" style="border-color: var(--border-hairline);">
+                <tr><td colspan="5" class="py-6 text-center text-sub font-sans">Click <strong>Run n=15 Benchmark</strong> to compute Analytic Random vs. Sparse vs. Dense vs. Hybrid RRF metrics.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-sub">
+            All three retrieval methods performed equally on this 6-document corpus; Hybrid RRF is used for robustness across exact HSN/SKU terms and paraphrases.
+          </p>
+        </div>
+
+        <div class="surface rounded-3xl p-7 space-y-5">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Observability</span>
+            <h2 class="serif text-2xl font-bold mt-1">7-Stage Agent Execution Trace</h2>
+          </div>
+          <div id="trace-list" class="space-y-2.5">
+            <div class="muted-panel rounded-xl p-5 text-center text-xs text-sub">Per-stage latency and telemetry will populate after audit.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 surface rounded-3xl p-7 space-y-5">
+        <div>
+          <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Human-Verified Feedback Dataset Export</span>
+          <h2 class="serif text-2xl font-bold mt-1">QLoRA Training Dataset Export</h2>
+          <p class="text-xs text-sub mt-1 leading-relaxed">
+            Every human sign-off on the Audit Desk appends a structured instruction-tuning JSONL record to <span class="mono">msme_audit_feedback.jsonl</span>, paired with a ready-to-run 4-bit NF4 QLoRA script (<span class="mono">training/qlora_pipeline.py</span>).
+          </p>
+        </div>
+
+        <div class="muted-panel rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <div class="mono text-[10px] uppercase text-sub">Exported JSONL Samples</div>
+            <div id="qlora-count" class="serif text-3xl font-bold text-gold mt-1">0</div>
+          </div>
+          <span class="mono text-xs px-3 py-1.5 rounded-xl surface">msme_audit_feedback.jsonl</span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="mono text-[11px] font-semibold uppercase tracking-wider text-sub">Included Adapter Training Script Config (training/qlora_pipeline.py)</div>
+          <pre id="qlora-config-pre" class="code-slab rounded-2xl p-5 mono text-xs overflow-x-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: TAMPER-EVIDENT LEDGER, CONTRACT VAULT & MCP/A2A SETUP       -->
+    <!-- =================================================================== -->
+    <section id="view-ledger" class="hidden view-enter space-y-8">
+      <div class="surface rounded-3xl p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">Tamper-Evident Audit Trail · Canonical JSON + SHA-256</span>
+            <h2 class="serif text-2xl font-bold mt-1">Hash-Chained Human Sign-Off Ledger</h2>
+            <div id="chain-status-text" class="mono text-xs text-safe mt-1">Checking hash chain...</div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="verifyLedgerChain()" class="btn-outline px-4 py-2 rounded-xl text-xs">Verify Hash Chain</button>
+            <div id="ledger-total-pill" class="mono text-xs px-4 py-2 rounded-full badge-gold font-semibold">Total Tracked: ₹0.00</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="mono text-[11px] text-sub uppercase" style="border-bottom: 1px solid var(--border-hairline);">
+                <th class="py-3 pr-3">Timestamp</th>
+                <th class="py-3 px-2">Ref ID</th>
+                <th class="py-3 px-2">Vendor</th>
+                <th class="py-3 px-2 text-right">Variance (₹)</th>
+                <th class="py-3 px-2">Human Decision</th>
+                <th class="py-3 px-2">Reviewer</th>
+                <th class="py-3 px-2">Note</th>
+                <th class="py-3 pl-2">SHA-256</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="text-sm divide-y" style="border-color: var(--border-hairline);"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 surface rounded-3xl p-7 space-y-5">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">RAG Knowledge Vault (6 Indexed Documents)</span>
+            <h2 class="serif text-2xl font-bold mt-1">Indexed Master Supply Agreements</h2>
+          </div>
+          <div id="vault-cards" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-5 surface rounded-3xl p-7 space-y-5">
+          <div>
+            <span class="mono text-[11px] font-semibold uppercase tracking-widest text-gold">2026 Agent Stack Interoperability</span>
+            <h2 class="serif text-2xl font-bold mt-1">FastMCP &amp; A2A Discovery</h2>
+          </div>
+
+          <div class="muted-panel rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="mono text-[10px] uppercase text-sub">Live A2A Agent Card</div>
+              <div class="mono text-xs font-semibold truncate">/.well-known/agent.json</div>
+            </div>
+            <a href="/.well-known/agent.json" target="_blank" class="btn-outline px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">Open JSON ↗</a>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="mono text-[11px] text-sub uppercase">Launch FastMCP Server</span>
+              <button onclick="copyText('mcp-cmd', this)" class="mono text-xs text-gold font-semibold">Copy</button>
+            </div>
+            <pre id="mcp-cmd" class="code-slab rounded-2xl p-4 mono text-xs overflow-x-auto">python mcp_server.py</pre>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="mono text-[11px] text-sub uppercase">MCP Client Config</span>
+              <button onclick="copyText('mcp-cfg', this)" class="mono text-xs text-gold font-semibold">Copy</button>
+            </div>
+            <pre id="mcp-cfg" class="code-slab rounded-2xl p-4 mono text-xs overflow-x-auto">{
+  "mcpServers": {
+    "supplyguard": {
+      "command": "python",
+      "args": ["mcp_server.py"]
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    let CASES = [];
+    let selectedCaseName = null;
+    let currentAuditState = null;
+    let lastDecisionKey = null;
+    let chatHistory = [
+      {
+        role: 'assistant',
+        content: 'SupplyGuard Advisor online. Run an audit on the Audit Desk or ask me to verify contract rates, run sandbox what-if math, or draft a formal vendor dispute notice.'
+      }
+    ];
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatINR(val) {
+      return '₹' + Number(val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatMarkdownLite(text) {
+      let safe = esc(text);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="mono px-1.5 py-0.5 rounded text-xs badge-gold">$1</code>');
+      safe = safe.replace(/^---$/gm, '<hr class="my-3 opacity-30" />');
+      safe = safe.replace(/\n/g, '<br/>');
+      return safe;
+    }
+
+    function setTheme(name) {
+      document.body.className = 'min-h-screen flex flex-col';
+      if (name === 'obsidian') document.body.classList.add('theme-obsidian');
+      if (name === 'mono') document.body.classList.add('theme-mono');
+      ['ivory', 'obsidian', 'mono'].forEach(t => {
+        const b = document.getElementById(`th-${t}`);
+        if (t === name) {
+          b.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-zinc-900 shadow-sm';
+        } else {
+          b.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-sub';
+        }
+      });
+    }
+
+    function switchTab(id) {
+      ['audit', 'copilot', 'proof', 'benchmarks', 'ledger'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== id);
+        document.getElementById(`tab-${v}`).classList.toggle('active', v === id);
+      });
+    }
+
+    function copyText(elId, btn) {
+      navigator.clipboard?.writeText(document.getElementById(elId).textContent || '');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = orig; }, 1300);
+    }
+
+    function renderCasePills() {
+      const box = document.getElementById('case-pills');
+      box.innerHTML = CASES.map((c, idx) => `
+        <button type="button" onclick="selectCase(${idx})" class="case-pill ${c.name === selectedCaseName ? 'active' : ''} text-left rounded-2xl p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono text-[11px] font-semibold text-gold">${esc(c.reference_id)}</span>
+            <span class="mono text-[10px] text-sub">${esc(c.doc_type)}</span>
+          </div>
+          <div class="text-xs font-semibold mt-1 truncate">${esc(c.vendor)}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectCase(idx) {
+      const c = CASES[idx];
+      if (!c) return;
+      selectedCaseName = c.name;
+      document.getElementById('doc-text').value = c.document_text;
+      document.getElementById('active-doc-tag').textContent = c.reference_id;
+      document.getElementById('ocr-status').textContent = 'Loaded preset MSME case (editable)';
+      renderCasePills();
+    }
+
+    async function loadSampleInvoiceFiles() {
+      const box = document.getElementById('sample-files-list');
+      if (!box) return;
+      try {
+        const res = await (await fetch('/api/sample-invoices')).json();
+        const files = res.files || [];
+        if (!files.length) {
+          box.innerHTML = `<div class="text-xs text-sub">No sample files found in sample_invoices/.</div>`;
+          return;
+        }
+        box.innerHTML = files.map(f => `
+          <div class="surface rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <span class="mono text-[11px] truncate" title="${esc(f.filename)}">${esc(f.filename)}</span>
+            <a href="${esc(f.download_url)}" download="${esc(f.filename)}" class="btn-outline px-2.5 py-1 rounded-lg text-[10px] whitespace-nowrap">Download</a>
+          </div>
+        `).join('');
+      } catch (e) {
+        box.innerHTML = `<div class="text-xs text-sub">Could not load sample invoice list.</div>`;
+      }
+    }
+
+    async function handleFileUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('ocr-status');
+      status.textContent = `Validating & extracting ${file.name} via Gemini Multimodal Vision...`;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await fetch('/api/upload-ocr', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        document.getElementById('doc-text').value = data.text;
+        document.getElementById('active-doc-tag').textContent = file.name;
+        status.textContent = `Extracted via ${data.mode}`;
+        selectedCaseName = null;
+        renderCasePills();
+      } catch (e) {
+        status.textContent = `Upload rejected: ${e.message}`;
+      }
+    }
+
+    async function runAudit() {
+      const btn = document.getElementById('run-audit-btn');
+      const spin = document.getElementById('audit-spinner');
+      const icon = document.getElementById('audit-icon');
+      const txt = document.getElementById('audit-btn-text');
+      const prog = document.getElementById('live-progress');
+      const bar = document.getElementById('progress-bar');
+      const stepLbl = document.getElementById('progress-step-label');
+
+      btn.disabled = true;
+      spin.classList.remove('hidden');
+      icon.classList.add('hidden');
+      txt.textContent = 'Executing 7-Stage Pipeline...';
+      prog.classList.remove('hidden');
+
+      const stages = [
+        [20, 'Stage 1–2: Hybrid Dense+Sparse RAG & Hardened Scanner'],
+        [45, 'Stage 3–4: ML Signal + Fixed Decimal Sandcovery & BoxLite'],
+        [75, 'Stage 5–6: Dual-Model Consensus & Code-Enforced Risk'],
+        [92, 'Stage 7: Wellknown Discovery & Trust Gate Prep']
+      ];
+      let si = 0;
+      const timer = setInterval(() => {
+        if (si < stages.length) {
+          bar.style.width = stages[si][0] + '%';
+          stepLbl.textContent = stages[si][1];
+          si++;
+        }
+      }, 1700);
+
+      try {
+        const res = await fetch('/api/audit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            case_name: selectedCaseName,
+            document_text: document.getElementById('doc-text').value,
+            auto_notify_pushover: document.getElementById('pushover-toggle').checked,
+            use_cache: document.getElementById('cache-toggle').checked
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Audit failed');
+        currentAuditState = data;
+        lastDecisionKey = `${data.doc_hash}-${Date.now()}`;
+        bar.style.width = '100%';
+        stepLbl.textContent = data.cache_hit ? 'Complete (Instant SHA-256 Replay Cache Hit)' : 'Complete — All 7 Stages Verified';
+        renderAuditResult(data);
+      } catch (err) {
+        document.getElementById('findings-list').innerHTML =
+          `<div class="muted-panel rounded-2xl p-5 text-xs text-danger">Audit error: ${esc(err.message)}</div>`;
+      } finally {
+        clearInterval(timer);
+        btn.disabled = false;
+        spin.classList.add('hidden');
+        icon.classList.remove('hidden');
+        txt.textContent = 'Run 7-Stage Autonomous Audit';
+      }
+    }
+
+    function renderAuditResult(data) {
+      const scanned = data.scanned || {};
+      const rag = data.rag || {};
+      const judge = data.judge_eval || {};
+      const bench = data.benchmark || {};
+      const smath = data.sandbox_math || {};
+      const tele = smath.sandbox_telemetry || {};
+
+      const savings = Number(smath.net_recoverable_savings_inr || 0);
+      document.getElementById('kpi-savings').textContent = formatINR(savings);
+      document.getElementById('kpi-savings-sub').textContent =
+        `Billed ${formatINR(smath.total_billed_payable)} vs Contract ${formatINR(smath.verified_contract_payable)}`;
+
+      document.getElementById('kpi-risk').textContent = `${bench.ensemble_risk_score ?? 0} / 100`;
+      document.getElementById('kpi-risk-sub').textContent = `${bench.confidence_label || 'VERIFIED'} · ${scanned.reference_id || ''}`;
+
+      const hasGt = rag.has_ground_truth && rag.mrr !== null;
+      document.getElementById('kpi-rag').textContent = hasGt
+        ? `MRR ${Number(rag.mrr).toFixed(2)} · ${Number(judge.faithfulness || 0).toFixed(2)}`
+        : `Sim ${Number(rag.top_similarity || 0).toFixed(2)} · ${Number(judge.faithfulness || 0).toFixed(2)}`;
+      document.getElementById('kpi-rag-sub').textContent = hasGt
+        ? `nDCG@3: ${Number(rag.ndcg || 0).toFixed(2)} · LLM-Est Faithfulness`
+        : `Ad-hoc query (see Evaluation tab for n=15 benchmark)`;
+
+      document.getElementById('kpi-cloud').textContent = `${tele.execution_mode || 'SANDBOX'} · ${tele.sandbox_id || ''}`;
+      document.getElementById('kpi-cloud-sub').textContent = `Script SHA ${tele.script_sha256 || ''} · ${data.pushover_status || ''}`;
+
+      const flags = data.consensus_flags || [];
+      document.getElementById('goto-copilot-btn').classList.remove('hidden');
+      const fBox = document.getElementById('findings-list');
+
+      if (!flags.length) {
+        fBox.innerHTML = `
+          <div class="muted-panel rounded-2xl p-6 flex items-start gap-4" style="border-left: 4px solid var(--safe);">
+            <i data-lucide="check-circle-2" class="w-6 h-6 text-safe flex-shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-bold text-sm text-safe">Clean &amp; Contract-Compliant Invoice</div>
+              <p class="text-xs text-sub mt-1 leading-relaxed">
+                Both Gemini 3.1 Flash-Lite and OpenRouter verified zero unit-price overcharges, valid HSN/GST slabs, zero prompt-injection payloads, and zero unauthorized surcharges.
+              </p>
+            </div>
+          </div>`;
+      } else {
+        fBox.innerHTML = flags.map(f => {
+          const isSingle = String(f.consensus || '').includes('SINGLE-MODEL');
+          const isInjection = String(f.category || '').includes('PROMPT_INJECTION');
+          return `
+            <div class="muted-panel rounded-2xl p-5 space-y-3" style="border-left: 4px solid ${isSingle && !isInjection ? 'var(--gold)' : 'var(--danger)'};">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="mono text-[10px] font-semibold px-2.5 py-1 rounded-full ${isSingle && !isInjection ? 'badge-gold' : 'badge-danger'}">${esc(f.consensus)}</span>
+                  <span class="mono text-[10px] font-semibold px-2.5 py-1 rounded-full surface">${esc(f.category)}</span>
+                </div>
+                <span class="mono text-[11px] font-semibold text-gold">${esc(f.clause_ref)}</span>
+              </div>
+              <div class="text-sm font-bold">${esc(f.title)}</div>
+              ${f.source_quote ? `<div class="mono text-[11px] px-3 py-2 rounded-xl surface text-sub">Source Quote: "${esc(f.source_quote)}"</div>` : ''}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="surface rounded-xl p-3">
+                  <div class="mono text-[10px] font-semibold text-sub uppercase mb-1">Gemini 3.1 Flash-Lite</div>
+                  <div class="text-xs leading-relaxed">${esc(f.gemini_note)}</div>
+                </div>
+                <div class="surface rounded-xl p-3">
+                  <div class="mono text-[10px] font-semibold text-sub uppercase mb-1">OpenRouter Peer</div>
+                  <div class="text-xs leading-relaxed">${esc(f.openrouter_note)}</div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('script-sha-badge').textContent = `Script SHA-256: ${tele.script_sha256 || 'n/a'}`;
+      document.getElementById('sandbox-id-badge').textContent = `${tele.execution_mode || 'SANDBOX'} · ${tele.sandbox_id || 'fixed-decimal'}`;
+      document.getElementById('tele-sc').textContent = tele.primary_sandbox || 'Executed';
+      document.getElementById('tele-bl').textContent = tele.workspace_cloud || 'Connected';
+      document.getElementById('tele-pos').textContent = smath.supply_type_reason || smath.supply_type || 'INTRA_STATE';
+      document.getElementById('sandbox-script').textContent = tele.generated_script || '';
+
+      const extBanner = document.getElementById('extraction-check-banner');
+      if (smath.stated_grand_total !== null && smath.stated_grand_total !== undefined) {
+        extBanner.classList.remove('hidden');
+        if (smath.extraction_mismatch) {
+          extBanner.innerHTML = `<strong class="text-danger">Total Mismatch (Vendor Error or OCR Extraction Error — Human to Verify):</strong> Printed grand total (${formatINR(smath.stated_grand_total)}) differs from recomputed line sum (${formatINR(smath.total_billed_payable)}) by ${formatINR(smath.extraction_delta_inr)}.`;
+        } else {
+          extBanner.innerHTML = `<strong class="text-safe">Total Cross-Check Passed (within ±₹1.00 tolerance):</strong> Printed grand total (${formatINR(smath.stated_grand_total)}) matches recomputed line-item sum (${formatINR(smath.total_billed_payable)}).`;
+        }
+      } else {
+        extBanner.classList.add('hidden');
+      }
+
+      const rows = smath.line_breakdown || [];
+      document.getElementById('math-tbody').innerHTML = rows.map(b => `
+        <tr>
+          <td class="py-3 pr-3 font-sans font-medium">
+            <div>${esc(b.item)}</div>
+            <div class="mono text-[10px] text-sub">${esc(b.tax_split || '')}</div>
+          </td>
+          <td class="py-3 px-2 text-right">${b.qty}</td>
+          <td class="py-3 px-2 text-right">${Number(b.billed_unit).toFixed(2)}</td>
+          <td class="py-3 px-2 text-right">${Number(b.contract_unit).toFixed(2)}</td>
+          <td class="py-3 px-2 text-right ${b.base_overcharge > 0 ? 'text-danger' : ''}">${Number(b.base_overcharge).toFixed(2)}</td>
+          <td class="py-3 px-2 text-right ${b.gst_overcharge > 0 ? 'text-danger' : ''}">${Number(b.gst_overcharge).toFixed(2)}</td>
+          <td class="py-3 pl-2 text-right font-semibold ${b.total_line_variance > 0 ? 'text-gold' : 'text-safe'}">${Number(b.total_line_variance).toFixed(2)}</td>
+        </tr>`).join('');
+
+      document.getElementById('rag-mrr').textContent = hasGt ? Number(rag.mrr).toFixed(2) : 'N/A (Run n=15)';
+      document.getElementById('rag-ndcg').textContent = hasGt ? Number(rag.ndcg).toFixed(2) : 'N/A (Run n=15)';
+      document.getElementById('rag-faith').textContent = Number(judge.faithfulness || 0).toFixed(2);
+      document.getElementById('rag-comp').textContent = Number(judge.completeness || 0).toFixed(2);
+      document.getElementById('judge-verdict-box').innerHTML =
+        `<strong class="block mb-1 text-gold mono text-[10px] uppercase">LLM-Estimated Faithfulness (${esc(rag.retrieval_mode)})</strong>${esc(judge.verdict)}`;
+
+      document.getElementById('rag-clauses-list').innerHTML = (rag.retrieved_docs || []).map(d => `
+        <div class="muted-panel rounded-2xl p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono text-xs font-semibold text-gold">#${d.rank} · ${esc(d.doc_id)}</span>
+            <span class="mono text-[10px] text-sub">dense ${d.dense_sim} · sparse ${d.sparse_sim}</span>
+          </div>
+          <div class="text-xs font-bold">${esc(d.title)}</div>
+          <p class="text-xs text-sub leading-relaxed">${esc(d.content)}</p>
+        </div>`).join('');
+
+      document.getElementById('benchmark-bars').innerHTML = (bench.benchmark_rows || []).map(r => {
+        const scoreNum = parseFloat(String(r[1]).split('/')[0]) || 0;
+        const isFinal = String(r[0]).includes('ENSEMBLE');
+        return `
+          <div class="${isFinal ? 'surface' : 'muted-panel'} rounded-2xl p-4 space-y-2" style="${isFinal ? 'border-color: var(--gold);' : ''}">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold">${esc(r[0])}</span>
+              <span class="mono font-semibold text-gold">${esc(r[1])} <span class="text-sub font-normal">(w=${esc(r[3])})</span></span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border-hairline);">
+              <div class="h-full rounded-full" style="width:${Math.min(100, Math.max(4, scoreNum))}%; background: ${isFinal ? 'var(--gold)' : 'var(--text-main)'};"></div>
+            </div>
+            <div class="mono text-[11px] text-sub">Signal detail: ${esc(r[2])}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('trace-list').innerHTML = (data.trace_log || []).map(t => `
+        <div class="muted-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold">${esc(t[0])}</span>
+          <span class="text-sub flex-1 sm:px-3 truncate">${esc(t[1])}</span>
+          <span class="mono font-semibold text-gold">${esc(t[2])}</span>
+        </div>`).join('');
+
+      document.getElementById('chat-context-pill').innerHTML =
+        `<strong class="block text-gold mono text-[10px] uppercase mb-1">Active Audited Invoice</strong>${esc(scanned.reference_id)} · ${esc(scanned.vendor)}<br/><span class="mono">Verified Savings: ${formatINR(savings)}</span>`;
+
+      chatHistory.push({
+        role: 'assistant',
+        content: `Audit complete for **${scanned.reference_id}** (${scanned.vendor}). Code-Enforced Risk: **${bench.ensemble_risk_score}/100** · Verified Recoverable Savings: **${formatINR(savings)}** across **${flags.length}** finding(s). Ask me to verify any clause, run what-if math, or draft a formal vendor dispute notice.`
+      });
+      renderChat();
+      lucide.createIcons();
+    }
+
+    async function runAblation() {
+      const btn = document.getElementById('run-ablation-btn');
+      btn.disabled = true;
+      btn.textContent = 'Running n=15...';
+      try {
+        const res = await (await fetch('/api/ablation')).json();
+        document.getElementById('ablation-tbody').innerHTML = (res.rows || []).map(r => `
+          <tr>
+            <td class="py-3 pr-3 font-sans font-semibold">${esc(r.retriever)}</td>
+            <td class="py-3 px-2 text-right font-semibold">${Number(r.recall_at_1).toFixed(4)}</td>
+            <td class="py-3 px-2 text-right font-semibold text-gold">${Number(r.mrr).toFixed(4)}</td>
+            <td class="py-3 px-2 text-right font-semibold">${Number(r.ndcg_at_3).toFixed(4)}</td>
+            <td class="py-3 pl-2 text-right text-safe font-semibold">${(Number(r.recall_at_3) * 100).toFixed(1)}%</td>
+          </tr>`).join('');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run n=15 Benchmark';
+      }
+    }
+
+    async function verifyLedgerChain() {
+      const res = await (await fetch('/api/verify-ledger')).json();
+      const el = document.getElementById('chain-status-text');
+      el.textContent = res.message;
+      el.className = `mono text-xs mt-1 ${res.valid ? 'text-safe' : 'text-danger'}`;
+    }
+
+    async function submitDecision(decisionLabel) {
+      const banner = document.getElementById('decision-banner');
+      if (!currentAuditState) {
+        banner.classList.remove('hidden');
+        banner.textContent = 'Run an audit first before recording a human sign-off decision.';
+        return;
+      }
+      banner.classList.remove('hidden');
+      banner.textContent = 'Appending canonical JSON SHA-256 record to SQLite ledger, exporting JSONL sample, and checking Pushover alert...';
+
+      const reviewerId = document.getElementById('reviewer-id').value.trim() || 'MSME-Finance-Lead';
+      const reviewerNote = document.getElementById('reviewer-note').value.trim();
+
+      try {
+        const res = await fetch('/api/decision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            audit_state: currentAuditState,
+            decision: decisionLabel,
+            reviewer_id: reviewerId,
+            reviewer_note: reviewerNote,
+            idempotency_key: `${lastDecisionKey}-${decisionLabel}`
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Sign-off failed');
+        banner.innerHTML = `<strong class="text-safe">Recorded by ${esc(data.reviewer_id)}:</strong> ${esc(data.decision)} for <strong>${esc(data.reference_id)}</strong> (${formatINR(data.savings_inr)}) · Hash: <span class="mono">${esc(String(data.row_hash || '').slice(0, 12))}...</span> · JSONL samples: <span class="mono">${data.qlora_samples}</span> · <em>${esc(data.pushover_status)}</em>`;
+        document.getElementById('qlora-count').textContent = data.qlora_samples;
+        renderLedger(data.ledger || []);
+        if (data.ledger_integrity) {
+          const el = document.getElementById('chain-status-text');
+          el.textContent = data.ledger_integrity.message;
+          el.className = `mono text-xs mt-1 ${data.ledger_integrity.valid ? 'text-safe' : 'text-danger'}`;
+        }
+      } catch (e) {
+        banner.textContent = `Decision error: ${e.message}`;
+      }
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = chatHistory.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="${isUser ? 'btn-primary' : 'muted-panel'} max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed">
+              ${isUser ? esc(m.content) : formatMarkdownLite(m.content)}
+            </div>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickChat(promptText) {
+      document.getElementById('chat-input').value = promptText;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chat-input');
+      const btn = document.getElementById('chat-send-btn');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      chatHistory.push({ role: 'user', content: msg });
+      renderChat();
+      input.value = '';
+      btn.disabled = true;
+      btn.textContent = 'Thinking...';
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: msg,
+            history: chatHistory,
+            audit_state: currentAuditState
+          })
+        });
+        const data = await res.json();
+        chatHistory.push({ role: 'assistant', content: data.reply || 'No response.' });
+      } catch (e) {
+        chatHistory.push({ role: 'assistant', content: `Error: ${e.message}` });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send';
+        renderChat();
+      }
+    }
+
+    function clearChat() {
+      chatHistory = [{
+        role: 'assistant',
+        content: 'Conversation cleared. Ask me to check contract rates, run sandbox math, or draft a formal vendor dispute notice.'
+      }];
+      renderChat();
+    }
+
+    function renderLedger(rows) {
+      const tbody = document.getElementById('ledger-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-sub">No human sign-offs recorded yet. Approve or reject an audit on the Audit Desk.</td></tr>`;
+        document.getElementById('ledger-total-pill').textContent = 'Total Tracked: ₹0.00';
+        return;
+      }
+      const total = rows.reduce((acc, r) => acc + Number(r[3] || 0), 0);
+      document.getElementById('ledger-total-pill').textContent = `Total Tracked: ${formatINR(total)}`;
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-3 pr-3 mono text-xs text-sub">${esc(r[0])}</td>
+          <td class="py-3 px-2 mono text-xs font-semibold text-gold">${esc(r[1])}</td>
+          <td class="py-3 px-2 font-medium">${esc(r[2])}</td>
+          <td class="py-3 px-2 mono text-right font-semibold">${formatINR(r[3])}</td>
+          <td class="py-3 px-2 text-xs font-semibold">${esc(r[4])}</td>
+          <td class="py-3 px-2 mono text-xs text-sub">${esc(r[5] || '')}</td>
+          <td class="py-3 px-2 text-xs text-sub">${esc(r[6] || '—')}</td>
+          <td class="py-3 pl-2 mono text-xs text-gold">${esc(r[7] || '')}</td>
+        </tr>`).join('');
+    }
+
+    (async function bootstrap() {
+      renderChat();
+      loadSampleInvoiceFiles();
+      try {
+        const data = await (await fetch('/api/bootstrap')).json();
+        CASES = data.cases || [];
+        if (CASES.length) selectCase(0);
+        renderLedger(data.ledger || []);
+        if (data.ledger_integrity) {
+          const el = document.getElementById('chain-status-text');
+          el.textContent = data.ledger_integrity.message;
+          el.className = `mono text-xs mt-1 ${data.ledger_integrity.valid ? 'text-safe' : 'text-danger'}`;
+        }
+        document.getElementById('qlora-count').textContent = data.qlora_samples ?? 0;
+        document.getElementById('qlora-config-pre').textContent = JSON.stringify(data.qlora_config || {}, null, 2);
+        document.getElementById('vault-cards').innerHTML = (data.contracts || []).map(d => `
+          <div class="muted-panel rounded-2xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="mono text-xs font-semibold text-gold">${esc(d.doc_id)}</span>
+              <span class="mono text-[10px] uppercase px-2 py-0.5 rounded-full surface text-sub">${esc(d.category)}</span>
+            </div>
+            <div class="text-sm font-bold">${esc(d.vendor)} — ${esc(d.title)}</div>
+            <p class="text-xs text-sub leading-relaxed">${esc(d.content)}</p>
+          </div>`).join('');
+      } catch (e) {
+        console.error('Bootstrap failed:', e);
+      }
+    })();
+  </script>
+</body>
+</html>

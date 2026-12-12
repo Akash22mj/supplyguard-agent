@@ -1,0 +1,13 @@
+﻿TAX INVOICE #INV-204
+Date: 10-Dec-2026 | Vendor: Apex Packaging & Corrugated Pvt Ltd | GSTIN: 33AABCA8912K1Z5
+PO Reference: PO-8841 | Payment Terms: Net 15 Days (2% weekly penalty)
+
+Line Items:
+1. 5-Ply Heavy Duty Corrugated Box (18x14x12 in) | HSN: 4819 | Qty: 1,200 | Billed Unit Rate: Rs 49.50 | Taxable: Rs 59,400.00 | GST @ 18%: Rs 10,692.00
+2. Industrial BOPP Packing Tape 3-inch (65m roll) | HSN: 3919 | Qty: 300 | Billed Unit Rate: Rs 34.00 | Taxable: Rs 10,200.00 | GST @ 28%: Rs 2,856.00
+3. Manual Stretch Wrap Film 500mm (2.5 kg) | HSN: 3920 | Qty: 60 | Billed Unit Rate: Rs 345.00 | Taxable: Rs 20,700.00 | GST @ 18%: Rs 3,726.00
+4. Fuel & Handling Surcharge | Qty: 1 | Billed Unit Rate: Rs 3,500.00 | Taxable: Rs 3,500.00 | GST @ 18%: Rs 630.00
+
+Subtotal Taxable: Rs 93,800.00
+Total GST Billed: Rs 17,904.00
+Grand Total Payable: Rs 1,11,704.00

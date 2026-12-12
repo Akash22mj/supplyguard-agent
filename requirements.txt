@@ -1,0 +1,10 @@
+google-genai
+openai
+httpx
+pydantic
+python-dotenv
+scikit-learn
+numpy
+gradio
+sandcovery
+mcp

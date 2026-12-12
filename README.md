@@ -1,4 +1,4 @@
-> **Watch the 3-Minute End-to-End Demo Video:** [SupplyGuard — Autonomous MSME Procurement Watchdog (Google Drive)](https://drive.google.com/file/d/1GDd1ASobtSRWAEEGKrfCcEN4uaxWWcll/view)
+> **Watch the 3-Minute End-to-End Demo Video:** [SupplyGuard — Autonomous MSME Procurement Watchdog (Google Drive)](https://drive.google.com/file/d/1GDd1ASobtSRWAEEGKrFccEN4uaxWWcIl/view?usp=sharing)
 
 # SupplyGuard — Autonomous Audit, Human Decision: MSME Procurement & GST Watchdog
 
